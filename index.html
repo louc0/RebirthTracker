@@ -161,6 +161,7 @@ details.past[open] summary{margin-bottom:8px}
 .toast[hidden]{display:none}
 .toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;cursor:pointer;min-height:36px}
 
+.tier.t-Ky{background:#f3efe4;color:#222}
 /* neon Kyber color borders: bright border + soft outer glow + inner glow */
 .kc{border:2px solid var(--kc)!important;border-radius:6px;box-shadow:0 0 5px var(--kc),0 0 12px var(--kc),inset 0 0 6px var(--kc)}
 .kc-Blue{--kc:#1f8bff}.kc-Purple{--kc:#c13bff}.kc-Yellow{--kc:#ffe600}
@@ -309,7 +310,8 @@ function analyze(g,T){
 }
 const fmt=n=>n.toLocaleString('en-US');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function tierChip(a){return `<span class="tier t-${TIERS[a.top-1]}">${TIERS[a.top-1]} (${a.last})</span>`}
+function kbest(c,n){let b='',o=['Green','Blue','Purple','Yellow'];for(const k in (KC[c]||{})){if(k.slice(k.indexOf('|')+1)===n&&o.indexOf(KC[c][k])>o.indexOf(b))b=KC[c][k]}return b}
+function tierChip(a,n){const t=TIERS[a.top-1],k=t==='Ky'?kbest(String(S.cycle),n):'';return `<span class="tier t-${t}${k?' kc kc-'+k:''}"${k?` title="Highest Kyber minimum: ${k}"`:''}>${t} (${a.last})</span>`}
 
 // ---- rendering ----
 let Q='';
@@ -343,7 +345,7 @@ function rbCard(c,rb,T,by,cls,force){
   h+='<ul>';
   for(const x of items){
     let lat='', mx=0; for(let i=0;i<rb;i++) if(x.g[i]&&RANK[x.g[i]]>mx) mx=RANK[x.g[i]];
-    for(let i=rb;i<MAXRB;i++){ if(x.g[i]&&RANK[x.g[i]]>mx){ mx=RANK[x.g[i]]; lat+=`<span class="${i+1>T?'later':''}">${lat?', ':''}<span class="tier t-${x.g[i]}">${x.g[i]}</span> at RB ${i+1}</span>`; } }
+    for(let i=rb;i<MAXRB;i++){ if(x.g[i]&&RANK[x.g[i]]>mx){ mx=RANK[x.g[i]]; lat+=`<span class="${i+1>T?'later':''}">${lat?', ':''}${kchip(x.g[i],c,i+1,x.n)} at RB ${i+1}</span>`; } }
     h+=`<li class="${x.done?'done':''}" style="--rc:${RCOL[x.r]}"><label><input type="checkbox" data-rbchk="${rb}|${esc(x.n)}"${x.done?' checked':''} aria-label="Have ${esc(x.n)}"><span class="dname">${esc(x.n)}${tag(x.g,rb)}${kcol(c,rb,x.n)?`<span class="tag kcl kcl-${kcol(c,rb,x.n)}">${kcol(c,rb,x.n)}${kcol(c,rb,x.n)==='Yellow'?'':'+'}</span>`:''}${lat?`<span class="lnote">Needed again: ${lat}</span>`:''}</span>${kchip(x.v,c,rb,x.n)}</label></li>`;
   }
   h+='</ul>';
@@ -398,7 +400,7 @@ function renderList(shown,T,c){
     html+=`<li class="drow${r.done?' done':''}${open?' open':''}" style="--rc:${RCOL[r.rar]}">
       <div class="top">
         <label class="chk"><input type="checkbox" data-chk="${esc(r.name)}"${r.done?' checked':''} aria-label="Have ${esc(r.name)}"></label>
-        <button class="dmain" data-open="${esc(r.name)}" aria-expanded="${open}"><span class="dname">${esc(r.name)}</span>${tierChip(r.a)}</button>
+        <button class="dmain" data-open="${esc(r.name)}" aria-expanded="${open}"><span class="dname">${esc(r.name)}</span>${tierChip(r.a,r.name)}</button>
       </div>${open?detail(r,T):''}</li>`;
   }
   return html+(cur?'</ul>':'');
@@ -416,7 +418,7 @@ function renderGrid(shown,T,c){
   for(let i=1;i<=cols;i++)h+=`<th>${i}</th>`;
   h+='</tr></thead><tbody>';
   for(const r of shown){
-    h+=`<tr class="${r.done?'done':''}"><td class="c1 rbar" style="--rc:${RCOL[r.rar]}"><label><input type="checkbox" data-chk="${esc(r.name)}"${r.done?' checked':''} aria-label="Have ${esc(r.name)}"><span class="nm">${esc(r.name)}</span></label></td><td class="c2">${tierChip(r.a)}</td>`;
+    h+=`<tr class="${r.done?'done':''}"><td class="c1 rbar" style="--rc:${RCOL[r.rar]}"><label><input type="checkbox" data-chk="${esc(r.name)}"${r.done?' checked':''} aria-label="Have ${esc(r.name)}"><span class="nm">${esc(r.name)}</span></label></td><td class="c2">${tierChip(r.a,r.name)}</td>`;
     for(let i=0;i<cols;i++){
       const v=r.g[i];
       if(v) h+=`<td>${kchip(v,c,i+1,r.name)}</td>`;
